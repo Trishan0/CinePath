@@ -1,0 +1,9 @@
+google-adk
+google-cloud-aiplatform[adk,agent_engines]
+google-genai
+google-api-python-client
+google-cloud-storage
+a2a-sdk
+python-dotenv
+fastapi
+uvicorn[standard]

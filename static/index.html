@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100f">
+  <title>CinePath — Find the film everyone wants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="grain"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="CinePath home">
+      <span class="brand-mark"><i></i><i></i><i></i></span>
+      <span>CinePath</span>
+    </a>
+    <div class="top-actions">
+      <span class="demo-pill"><span></span> Live web search</span>
+      <button class="avatar" aria-label="Profile">TC</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="eyebrow">YOUR MOVIE-NIGHT AGENT</div>
+      <h1>Less scrolling.<br><em>More watching.</em></h1>
+      <p class="hero-copy">Tell us who’s watching and what tonight feels like. CinePath handles the compromises, constraints, and catalog hunting.</p>
+
+      <form class="prompt-card" id="prompt-form">
+        <div class="prompt-topline">
+          <label for="movie-prompt">What should we find?</label>
+          <button type="button" class="example-button" id="example-button">Use example</button>
+        </div>
+        <textarea id="movie-prompt" rows="4" maxlength="1000" placeholder="Try: Four of us need something tonight in Sri Lanka. We liked Parasite and Knives Out. No horror, under 2 hours, and one person dislikes subtitles."></textarea>
+        <div class="prompt-footer">
+          <div class="context-chips" aria-label="Active context">
+            <span><svg viewBox="0 0 24 24"><path d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Sri Lanka</span>
+            <span><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-4 2.5-7 6-7s6 3 6 7M14 14c3.5 0 6 2.5 6 6"/></svg>Group mode</span>
+          </div>
+          <button class="find-button" type="submit">
+            <span>Find our movie</span>
+            <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div class="demo-scenarios" aria-label="Demo scenarios">
+        <span>Quick demos</span>
+        <button type="button" data-demo="group">Group compromise</button>
+        <button type="button" data-demo="kdrama">K-drama match</button>
+        <button type="button" data-demo="scifi">Cerebral sci-fi</button>
+      </div>
+
+      <div class="capabilities">
+        <div><span>01</span><p><strong>Understands</strong> natural preferences</p></div>
+        <div><span>02</span><p><strong>Negotiates</strong> group trade-offs</p></div>
+        <div><span>03</span><p><strong>Verifies</strong> what’s watchable</p></div>
+      </div>
+    </section>
+
+    <section class="workspace hidden" id="workspace" aria-live="polite">
+      <div class="workspace-heading">
+        <div>
+          <span class="section-kicker">CINEPATH IS WORKING</span>
+          <h2 id="result-heading">Finding the right path</h2>
+        </div>
+        <button class="start-over" id="start-over">Start over</button>
+      </div>
+
+      <div class="agent-layout">
+        <aside class="trace-panel">
+          <div class="panel-label"><span class="pulse"></span> Agent trail</div>
+          <div id="trace-list" class="trace-list"></div>
+          <div id="constraint-box" class="constraint-box"></div>
+        </aside>
+
+        <div class="result-panel">
+          <div id="loading-state" class="loading-state hidden">
+            <div class="reel"><span></span><span></span><span></span><span></span></div>
+            <p>Researching current web sources…</p>
+          </div>
+
+          <div id="clarification" class="clarification hidden">
+            <span class="decision-label">ONE DECISION NEEDED</span>
+            <h3 id="clarification-question"></h3>
+            <p id="clarification-reason"></p>
+            <div class="decision-actions">
+              <button data-subtitles="yes">Yes, subtitles are fine</button>
+              <button data-subtitles="no" class="secondary">English only tonight</button>
+            </div>
+          </div>
+
+          <div id="recommendations" class="recommendations hidden">
+            <div class="result-intro">
+              <div><span class="decision-label">YOUR SHORTLIST</span><h3 id="summary"></h3></div>
+              <span class="verified"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Constraints checked</span>
+            </div>
+            <div class="movie-grid" id="movie-grid"></div>
+            <div class="sources" id="sources"></div>
+            <p class="data-notice" id="data-notice"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast"><span>✓</span><p id="toast-message"></p></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
