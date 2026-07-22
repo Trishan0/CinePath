@@ -8,6 +8,11 @@ const clarification = document.querySelector('#clarification');
 const recommendations = document.querySelector('#recommendations');
 const loadingState = document.querySelector('#loading-state');
 const submitButton = form.querySelector('button[type="submit"]');
+const desiredCountInput = document.querySelector('#desired-count');
+const contentTypeInput = document.querySelector('#content-type');
+const strictSimilarityInput = document.querySelector('#strict-similarity');
+const includeGenresInput = document.querySelector('#include-genres');
+const excludeGenresInput = document.querySelector('#exclude-genres');
 let activeMessage = '';
 
 const example = 'Four of us need something clever for tonight in Sri Lanka. We liked Parasite and Knives Out. No horror, under 2 hours, and one person dislikes subtitles.';
@@ -41,7 +46,7 @@ form.addEventListener('submit', async (event) => {
   const message = promptInput.value.trim();
   if (!message) { promptInput.focus(); return; }
   activeMessage = message;
-  await runAgent({ message });
+  await runAgent(buildPayload(message));
 });
 
 document.querySelectorAll('[data-subtitles]').forEach(button => {
@@ -97,6 +102,8 @@ function renderTrace(trace) {
 
 function renderConstraints(c) {
   const chips = [c.viewer_count && `${c.viewer_count} viewers`, c.max_runtime && `< ${c.max_runtime} min`,
+    c.strict_similarity && 'Strict similarity', c.requested_count && `${c.returned_count}/${c.requested_count} returned`,
+    ...c.content_types.map(t => t), ...c.industries.map(i => i), ...c.included_genres.map(g => `Genre ${g}`),
     ...c.excluded_genres.map(g => `No ${g}`), ...c.reference_movies.map(m => `Liked ${m}`), c.country].filter(Boolean);
   constraintBox.innerHTML = chips.map(chip => `<span>${escapeHtml(String(chip))}</span>`).join('');
 }
@@ -109,7 +116,8 @@ function renderClarification(data) {
 }
 
 function renderRecommendations(data) {
-  document.querySelector('#result-heading').textContent = 'Three paths worth taking';
+  const returned = data.recommendations.length;
+  document.querySelector('#result-heading').textContent = returned > 3 ? `${returned} paths worth taking` : 'Top paths worth taking';
   document.querySelector('#summary').textContent = data.summary;
   document.querySelector('#data-notice').textContent = data.data_notice;
   const sources = document.querySelector('#sources');
@@ -118,6 +126,9 @@ function renderRecommendations(data) {
     : '<span>No source links returned</span>';
   const grid = document.querySelector('#movie-grid');
   grid.innerHTML = data.recommendations.map((rec, index) => movieCard(rec, index)).join('');
+  const filterNotes = document.querySelector('#filter-notes');
+  filterNotes.innerHTML = (data.filter_notes || []).map(note => `<li>${escapeHtml(note)}</li>`).join('');
+  filterNotes.classList.toggle('hidden', !(data.filter_notes || []).length);
   grid.querySelectorAll('.save-button').forEach(button => button.addEventListener('click', saveMovie));
   recommendations.classList.remove('hidden');
 }
@@ -136,11 +147,31 @@ function movieCard(rec, index) {
     <div class="card-body">
       <div class="movie-meta">${year} · ${format} · ${escapeHtml(movie.genres[0] || movie.content_type)}</div>
       <div class="movie-title-line"><span class="movie-title">${escapeHtml(movie.title)}</span><span class="score">${rec.score}/100</span></div>
+      <div class="movie-meta">${rec.source_confidence != null ? `Source confidence ${rec.source_confidence}/100` : 'Source confidence unavailable'}</div>
       <ul class="reason-list">${rec.reasons.map(reason => `<li>${escapeHtml(reason)}</li>`).join('')}</ul>
+      <div class="tradeoff">${rec.matched_filters?.length ? `Matched: ${escapeHtml(rec.matched_filters.join(', '))}` : '&nbsp;'}</div>
       <div class="tradeoff">${rec.tradeoff ? `Trade-off: ${escapeHtml(rec.tradeoff)}` : '&nbsp;'}</div>
       <div class="service-row"><span class="service">${rec.available_on.length ? `On ${escapeHtml(rec.available_on.join(', '))}` : 'Availability not requested or unverified'}</span><button class="save-button" data-id="${movie.id}" data-title="${escapeHtml(movie.title)}">＋ Save</button></div>
     </div>
   </article>`;
+}
+
+function buildPayload(message) {
+  const desiredCount = Number(desiredCountInput.value);
+  const contentType = contentTypeInput.value;
+  const industries = Array.from(document.querySelectorAll('.advanced-filters fieldset input[type="checkbox"]:checked'))
+    .map(input => input.value);
+  const includeGenres = includeGenresInput.value.split(',').map(v => v.trim()).filter(Boolean);
+  const excludeGenres = excludeGenresInput.value.split(',').map(v => v.trim()).filter(Boolean);
+  return {
+    message,
+    desired_count: Number.isFinite(desiredCount) && desiredCount > 0 ? desiredCount : undefined,
+    content_types: contentType ? [contentType] : [],
+    industries,
+    strict_similarity: strictSimilarityInput.checked,
+    include_genres: includeGenres,
+    exclude_genres: excludeGenres,
+  };
 }
 
 async function saveMovie(event) {

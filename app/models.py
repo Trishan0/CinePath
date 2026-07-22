@@ -24,8 +24,14 @@ class Constraints(BaseModel):
     country: str = "Sri Lanka"
     max_runtime: int | None = None
     excluded_genres: list[str] = Field(default_factory=list)
+    included_genres: list[str] = Field(default_factory=list)
     reference_movies: list[str] = Field(default_factory=list)
     desired_tags: list[str] = Field(default_factory=list)
+    industries: list[str] = Field(default_factory=list)
+    content_types: list[str] = Field(default_factory=list)
+    strict_similarity: bool = False
+    requested_count: int = 3
+    returned_count: int = 0
     subtitle_preference: Literal["yes", "no", "unclear"] = "unclear"
     viewer_count: int | None = None
 
@@ -50,11 +56,19 @@ class Recommendation(BaseModel):
     reasons: list[str]
     tradeoff: str | None = None
     available_on: list[str]
+    source_confidence: int | None = None
+    matched_filters: list[str] = Field(default_factory=list)
 
 
 class AgentRequest(BaseModel):
     message: str = Field(min_length=3, max_length=1000)
     subtitle_preference: Literal["yes", "no"] | None = None
+    desired_count: int | None = Field(default=None, ge=1, le=10)
+    content_types: list[Literal["Film", "Series"]] = Field(default_factory=list)
+    industries: list[Literal["Bollywood", "Hollywood", "Kollywood"]] = Field(default_factory=list)
+    strict_similarity: bool = False
+    include_genres: list[str] = Field(default_factory=list)
+    exclude_genres: list[str] = Field(default_factory=list)
 
 
 class AgentResponse(BaseModel):
@@ -68,6 +82,7 @@ class AgentResponse(BaseModel):
     sources: list["Source"] = Field(default_factory=list)
     live: bool = False
     data_notice: str
+    filter_notes: list[str] = Field(default_factory=list)
 
 
 class Source(BaseModel):

@@ -35,6 +35,36 @@
           <button type="button" class="example-button" id="example-button">Use example</button>
         </div>
         <textarea id="movie-prompt" rows="4" maxlength="1000" placeholder="Try: Four of us need something tonight in Sri Lanka. We liked Parasite and Knives Out. No horror, under 2 hours, and one person dislikes subtitles."></textarea>
+        <div class="advanced-filters" aria-label="Recommendation filters">
+          <label>Count
+            <select id="desired-count">
+              <option value="">Auto (3 default)</option>
+              <option value="3">3</option>
+              <option value="5">5</option>
+              <option value="8">8</option>
+            </select>
+          </label>
+          <label>Type
+            <select id="content-type">
+              <option value="">Any</option>
+              <option value="Film">Film</option>
+              <option value="Series">Series</option>
+            </select>
+          </label>
+          <label>Include genres
+            <input id="include-genres" type="text" placeholder="e.g. thriller, mystery">
+          </label>
+          <label>Exclude genres
+            <input id="exclude-genres" type="text" placeholder="e.g. horror">
+          </label>
+          <fieldset>
+            <legend>Industry</legend>
+            <label><input type="checkbox" value="Bollywood"> Bollywood</label>
+            <label><input type="checkbox" value="Hollywood"> Hollywood</label>
+            <label><input type="checkbox" value="Kollywood"> Kollywood</label>
+          </fieldset>
+          <label class="strict-toggle"><input id="strict-similarity" type="checkbox"> Strict similarity</label>
+        </div>
         <div class="prompt-footer">
           <div class="context-chips" aria-label="Active context">
             <span><svg viewBox="0 0 24 24"><path d="M12 21s7-4.35 7-11a7 7 0 1 0-14 0c0 6.65 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>Sri Lanka</span>
@@ -99,6 +129,7 @@
               <span class="verified"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>Constraints checked</span>
             </div>
             <div class="movie-grid" id="movie-grid"></div>
+            <ul id="filter-notes" class="filter-notes"></ul>
             <div class="sources" id="sources"></div>
             <p class="data-notice" id="data-notice"></p>
           </div>
