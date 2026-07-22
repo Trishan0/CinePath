@@ -6,6 +6,7 @@ import os
 import re
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 from google import genai
@@ -273,9 +274,19 @@ JSON SCHEMA:
 
     @staticmethod
     def _classify_sources(sources: list[Source]) -> dict[str, bool]:
-        community = any("reddit.com" in item.url.lower() for item in sources)
         review_domains = ("imdb.com", "rottentomatoes.com", "metacritic.com", "letterboxd.com")
-        review = any(any(domain in item.url.lower() for domain in review_domains) for item in sources)
+
+        def hostname(url: str) -> str:
+            return (urlparse(url).hostname or "").lower()
+
+        def matches_domain(host: str, domain: str) -> bool:
+            return host == domain or host.endswith(f".{domain}")
+
+        community = any(matches_domain(hostname(item.url), "reddit.com") for item in sources)
+        review = any(
+            any(matches_domain(hostname(item.url), domain) for domain in review_domains)
+            for item in sources
+        )
         return {"community": community, "review": review}
 
     def _understand_query(self, request: AgentRequest) -> QueryIntent:
